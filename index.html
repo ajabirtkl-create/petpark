@@ -78,6 +78,13 @@ h1,h2,h3{font-family:var(--display);margin:0}
 .btn.red{background:var(--exp);color:#fff}
 .btn:disabled{opacity:.5}
 :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.inp :is(input,select):focus-visible,.note input:focus-visible,.mpill select:focus-visible{outline:none}
+.note input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select,option{color-scheme:light dark}
+option{background:var(--surface);color:var(--fg)}
+.mpill select option,select.dd option{background:#fff;color:#16231a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mpill select option,:root:not([data-theme="light"]) select.dd option{background:#17211b;color:#e8f0ea}}
+:root[data-theme="dark"] .mpill select option,:root[data-theme="dark"] select.dd option{background:#17211b;color:#e8f0ea}
 .seg{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:14px;overflow-x:auto}
 .seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px 12px;font-weight:600;font-size:14px;color:var(--fg);cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
@@ -154,7 +161,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,a
 const PT=(location.hash.match(/^#p=([A-Za-z0-9]+)/)||[])[1];
 let E=[],CLOSED={},AUDIT=[],PROF={};
 const S={user:null,loading:true,busy:false,err:'',tab:'dash',rep:'today',more:'days',month:'',toast:'',edit:null,mday:TODAY,fday:TODAY,chart:'daily',fm:null,tix:{},pwMsg:''};
-const newFm=day=>({day,qty:'',gpay:'',cash:'',rent:'',rentAuto:true,hotel:'',food:'',foodN:'',elec:'',maint:'',other:'',otherN:'',staff:[{name:'',amt:''}]});
+const newFm=day=>({day,qty:'',gpay:'',cash:'',rent:'',rentAuto:true,food:'',foodN:'',pet:'',petN:'',elec:'',maint:'',other:'',otherN:'',staff:[{name:'',amt:''}]});
 S.fm=newFm(TODAY);
 const isMgr=()=>S.user&&S.user.r!=='staff';
 const tot=l=>{const t={inc:0,exp:0,tix:0};l.forEach(e=>{if(e.kind==='income'){t.inc+=e.amount;t.tix+=e.qty||0}else t.exp+=e.amount});t.net=t.inc-t.exp;return t};
@@ -211,18 +218,18 @@ function entryView(){
   `<div class="card"><div class="sec">${ic('ticket')}Ticket Details</div><div class="grid2"><label class="field">Tickets (Qty)<span class="inp">${ic('ticket')}<input id="f_qty" inputmode="numeric" value="${f.qty}" placeholder="0"></span></label><label class="field">Park Rent per Ticket<span class="inp">${ic('shop')}<input value="₹${RENT}" disabled style="color:var(--muted)"></span></label></div></div>
   <div class="card"><div class="sec">${ic('sales')}Collection</div><div class="grid2"><label class="field">GPay (₹)<span class="inp">${ic('gpay')}<input id="f_gpay" inputmode="numeric" value="${f.gpay}" placeholder="0"></span></label><label class="field">Cash (₹)<span class="inp">${ic('cash')}<input id="f_cash" inputmode="numeric" value="${f.cash}" placeholder="0"></span></label></div><div class="sum"><span>Total Income</span><b id="t_inc">${inr((+f.gpay||0)+(+f.cash||0))}</b></div></div>
   <div class="card"><div class="sec">${ic('wallet')}Expenses</div>${rentRow}
-  <div class="xrow"><span class="ic">${ic('food')}</span><div class="nm">Food<small>Hotel, fruits…</small></div><label class="inp r"><span class="cur">₹</span><input id="f_food" inputmode="numeric" value="${f.food}" placeholder="0"></label><div class="note"><input id="f_foodN" value="${esc(f.foodN)}" placeholder="Note (optional)"></div></div>
-  <div class="xrow"><span class="ic">${ic('hotel')}</span><div class="nm">Hotel<small>Meals from hotel</small></div><label class="inp r"><span class="cur">₹</span><input id="f_hotel" inputmode="numeric" value="${f.hotel}" placeholder="0"></label></div>
+  <div class="xrow"><span class="ic">${ic('food')}</span><div class="nm">Food<small>Fruits, groceries…</small></div><label class="inp r"><span class="cur">₹</span><input id="f_food" inputmode="numeric" value="${f.food}" placeholder="0"></label><div class="note"><input id="f_foodN" value="${esc(f.foodN)}" placeholder="Note (optional)"></div></div>
+  <div class="xrow"><span class="ic">${P.paw}</span><div class="nm">Pet Food<small>Food bought for the pets</small></div><label class="inp r"><span class="cur">₹</span><input id="f_pet" inputmode="numeric" value="${f.pet}" placeholder="0"></label><div class="note"><input id="f_petN" value="${esc(f.petN)}" placeholder="Note (optional)"></div></div>
   <div class="xrow"><span class="ic">${P.plug}</span><div class="nm">Electricity &amp; Water</div><label class="inp r"><span class="cur">₹</span><input id="f_elec" inputmode="numeric" value="${f.elec}" placeholder="0"></label></div>
   <div class="xrow"><span class="ic">${ic('settings')}</span><div class="nm">Maintenance<small>Repairs, hardware</small></div><label class="inp r"><span class="cur">₹</span><input id="f_maint" inputmode="numeric" value="${f.maint}" placeholder="0"></label></div>
-  <div class="xrow"><span class="ic">${ic('other')}</span><div class="nm">Other Expense<small>Petrol, paper…</small></div><label class="inp r"><span class="cur">₹</span><input id="f_other" inputmode="numeric" value="${f.other}" placeholder="0"></label><div class="note"><input id="f_otherN" value="${esc(f.otherN)}" placeholder="What was it? (optional)"></div></div></div>
+  <div class="xrow"><span class="ic">${ic('other')}</span><div class="nm">Other Expense<small>Petrol, paper… (reason required)</small></div><label class="inp r"><span class="cur">₹</span><input id="f_other" inputmode="numeric" value="${f.other}" placeholder="0"></label><div class="note"><input id="f_otherN" value="${esc(f.otherN)}" placeholder="What was it for? (required)"></div></div></div>
   <div class="card"><div class="sec">${ic('staff')}Staff Payments</div>${f.staff.map((s,i)=>`<div class="xrow" style="grid-template-columns:minmax(0,1fr) 120px 34px"><label class="inp"><select data-sn="${i}" aria-label="Staff name"><option value="">Select staff</option>${STAFF.map(n=>`<option ${s.name===n?'selected':''}>${n}</option>`).join('')}</select></label><label class="inp r"><span class="cur">₹</span><input data-sa="${i}" inputmode="numeric" value="${s.amt}" placeholder="0"></label>${f.staff.length>1?`<button class="btn sm ghost" data-rmstaff="${i}" aria-label="Remove" style="padding:6px">✕</button>`:'<span></span>'}</div>`).join('')}
   <button class="btn sm ghost" data-addstaff style="margin-top:8px">+ Add staff payment</button>
   <div class="sum e"><span>Total Expense</span><b id="t_exp">${inr(0)}</b></div></div>
   <button class="btn" data-save>${ic('save')} Save Entry</button>`;
   return `<div class="pg"><h2 class="title">Add Daily Entry</h2>${dayPick('fm').replace('d_fm','d_fm')}${closed&&isMgr()?'<div class="banner">🔒 Closed day. Manager can still add or edit.</div>':''}${form}
   <div class="card"><div class="sec">Entries on ${dLab(f.day)} (${dl.length})</div>${listHtml(dl,isMgr(),false)}</div></div>`}
-function calcFm(){const f=S.fm;let x=(+f.rent||0)+(+f.food||0)+(+f.hotel||0)+(+f.elec||0)+(+f.maint||0)+(+f.other||0);f.staff.forEach(s=>x+=+s.amt||0);
+function calcFm(){const f=S.fm;let x=(+f.rent||0)+(+f.food||0)+(+f.pet||0)+(+f.elec||0)+(+f.maint||0)+(+f.other||0);f.staff.forEach(s=>x+=+s.amt||0);
   const a=document.getElementById('t_exp');if(a)a.textContent=inr(x);const b=document.getElementById('t_inc');if(b)b.textContent=inr((+f.gpay||0)+(+f.cash||0))}
 function repView(){const m=S.month,l=inM(m),t=tot(l),days=[...new Set(l.map(e=>e.day))].sort().reverse();
   const segs=[['today','Today'],['sum','Summary'],['daily','Daily'],['exp','Expense']];
@@ -330,11 +337,11 @@ document.addEventListener('click',ev=>{
 function saveFm(){const f=S.fm;
   if(CLOSED[f.day]&&!isMgr()){toast('This day is closed');return}
   const add=[],g=+f.gpay||0,c=+f.cash||0,q=+f.qty||0,dl=E.filter(e=>e.day===f.day);
+  if((+f.other||0)>0&&!String(f.otherN||'').trim()){toast('Write what the Other expense was for');const o=document.getElementById('f_otherN');if(o){o.focus();o.scrollIntoView({block:'center'})}return}
   if(q&&!(g+c)){toast('Enter GPay or Cash with the tickets');return}
   if(g+c>0){const p=[];if(g)p.push('GPay '+g);if(c)p.push('Cash '+c);add.push({kind:'income',cat:'Income',name:'',reason:p.join(' + ')+(q?` (${q} tickets)`:''),qty:q||null,amount:g+c})}
   const rent=+f.rent||0;if(rent>0&&!dl.some(e=>e.cat==='Park rent'))add.push({kind:'expense',cat:'Park rent',name:'Park',reason:q?`${q} tickets x ${RENT}`:'Park rent',qty:null,amount:rent});
-  [['food','Food','foodN'],['elec','Electricity & water',null],['maint','Maintenance',null],['other','Other expense','otherN']].forEach(([k,cat,n])=>{const a=+f[k]||0;if(a>0)add.push({kind:'expense',cat,name:'',reason:(n&&f[n])||cat,qty:null,amount:a})});
-  if((+f.hotel||0)>0)add.push({kind:'expense',cat:'Food',name:'',reason:'Hotel',qty:null,amount:+f.hotel});
+  [['food','Food','foodN'],['pet','Pet food','petN'],['elec','Electricity & water',null],['maint','Maintenance',null],['other','Other expense','otherN']].forEach(([k,cat,n])=>{const a=+f[k]||0;if(a>0)add.push({kind:'expense',cat,name:'',reason:(n&&f[n])||cat,qty:null,amount:a})});
   for(const s of f.staff){const a=+s.amt||0;if(a>0){if(!s.name){toast('Select a staff name for each payment');return}add.push({kind:'expense',cat:'Staff payment',name:s.name,reason:'Daily wage',qty:null,amount:a})}}
   if(!add.length){toast('Nothing to save yet');return}
   guard(async()=>{const{error}=await sb.from('entries').insert(add.map(r=>({day:f.day,kind:r.kind,category:r.cat,name:r.name,reason:r.reason,qty:r.qty,amount:r.amount})));if(error)throw error;S.fm=newFm(f.day);S.tix={};await reload();scrollTo(0,0)},add.length+(add.length>1?' entries':' entry')+' saved')}
