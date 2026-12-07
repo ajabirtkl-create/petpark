@@ -25,7 +25,7 @@ h1,h2,h3{font-family:var(--display);margin:0}
 .brand .lg{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center}
 .brand h1{font-size:20px;font-weight:700;line-height:1.1}.brand small{font-size:12px;opacity:.85}
 .who{font-size:12px;text-align:right;line-height:1.3}.who b{display:block;font-size:13px;text-transform:capitalize}
-.mpill{position:relative;z-index:1;margin:14px auto 0;display:flex;justify-content:center}
+.mpill{position:relative;z-index:1;margin:14px auto 0;display:flex;justify-content:center;gap:10px}
 .mpill label{position:relative;display:flex;align-items:center;gap:8px;background:#fff;color:#16231a;border-radius:14px;padding:9px 38px 9px 14px;font-weight:600;font-size:15px}
 .mpill select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:600 15px var(--body);color:#16231a;padding:0;cursor:pointer}
 .mpill label::after{content:"";position:absolute;right:14px;top:45%;width:7px;height:7px;border-right:2px solid #16231a;border-bottom:2px solid #16231a;transform:translateY(-60%) rotate(45deg)}
@@ -86,8 +86,8 @@ option{background:var(--surface);color:var(--fg)}
 .mpill select option,select.dd option{background:#fff;color:#16231a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mpill select option,:root:not([data-theme="light"]) select.dd option{background:#17211b;color:#e8f0ea}}
 :root[data-theme="dark"] .mpill select option,:root[data-theme="dark"] select.dd option{background:#17211b;color:#e8f0ea}
-.seg{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:14px;overflow-x:auto}
-.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px 12px;font-weight:600;font-size:14px;color:var(--fg);cursor:pointer;white-space:nowrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:14px;overflow:hidden}
+.seg button{min-width:0;border:0;background:transparent;border-radius:10px;padding:10px 2px;font-weight:600;font-size:13px;color:var(--fg);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 th{background:var(--bg);color:var(--fg);font-weight:600;text-align:right;padding:9px 8px;white-space:nowrap}
@@ -166,7 +166,7 @@ input,select,textarea{font-size:16px}
 .srows{display:grid}.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);text-align:left;padding:12px 2px;font:inherit;width:100%}button.srow{cursor:pointer}.srows>.srow:first-child{border-top:0}
 .srow .sn{font-weight:600}.srow .sc{grid-column:1;font-size:12px;color:var(--muted)}.srow b{grid-row:1/3;grid-column:2;font-family:var(--display);color:var(--exp)}.srow.tot{border-top:2px solid var(--line)}.srow.tot b{color:var(--fg)}
 .drill{background:var(--bg);border-radius:12px;padding:4px 12px;margin:0 0 8px}.drill>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.drill>div:first-child{border-top:0}.drill .mt{margin:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tall{max-height:380px;overflow:auto}
+.tall{max-height:380px;overflow:auto}.cbtn{padding:9px 12px}.cbtn img{width:26px}.cbtn.on{box-shadow:0 0 0 3px #9be7b0}.hcal{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px)}.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.rhead .title{margin:6px 0 -2px}#app:not(.nopill) .pg>.rhead:first-child .title{color:#fff}.pdfb{display:flex;align-items:center;gap:6px;background:#fff;color:#16231a;border:0;border-radius:12px;padding:7px 14px;font:700 14px var(--body);cursor:pointer;margin-top:6px}.pdfb img{width:22px;height:20px;object-fit:contain}.pdfb:disabled{opacity:.6}.tt td{font-weight:700;border-top:2px solid var(--line)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body>
@@ -184,7 +184,7 @@ const off=n=>{const d=new Date();d.setDate(d.getDate()-n);return isoD(d)};
 const TODAY=off(0);
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dLab=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+MN[m-1]};
-const mLab=m=>{if(m==='all')return 'All months';const[y,mm]=m.split('-');return MN[+mm-1]+' '+y};
+const mLab=m=>{if(m==='all')return 'All months';if(m.length===10){const t=new Date(m+'T00:00:00Z');return DOW[t.getUTCDay()]+', '+t.getUTCDate()+' '+MN[t.getUTCMonth()]}const[y,mm]=m.split('-');return MN[+mm-1]+' '+y};
 const RENT=18;
 const STAFF=['Bava','Minna','Anshi','Finu','Nishal','Jeena','Asli','Kunjippa'];
 const P={
@@ -212,7 +212,7 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const PT=(location.hash.match(/^#p=([A-Za-z0-9]+)/)||[])[1];
 let E=[],CLOSED={},AUDIT=[],PROF={};
-const S={mopen:false,dp:null,dpm:'',sp:'per',sday:'',sdrill:null,uedit:null,ue:{dn:'',un:'',role:'staff'},nu:{name:'',dn:'',role:'staff',pw:''},ures:null,rpw:'',ucred:null,user:null,loading:true,busy:false,err:'',tab:'dash',rep:'today',more:'days',month:'',toast:'',edit:null,mday:TODAY,fday:TODAY,sday:TODAY,chart:'daily',fm:null,tix:{},pwMsg:''};
+const S={pd:TODAY,mopen:false,dp:null,dpm:'',sp:'per',sday:'',sdrill:null,uedit:null,ue:{dn:'',un:'',role:'staff'},nu:{name:'',dn:'',role:'staff',pw:''},ures:null,rpw:'',ucred:null,user:null,loading:true,busy:false,err:'',tab:'dash',rep:'sum',more:'days',month:'',toast:'',edit:null,mday:TODAY,fday:TODAY,sday:TODAY,chart:'daily',fm:null,tix:{},pwMsg:''};
 const newFm=day=>({day,qty:'',gpay:'',cash:'',rent:'',rentAuto:true,food:'',foodN:'',pet:'',petN:'',water:'',waterN:'',elec:'',maint:'',other:'',otherN:'',staff:[{name:'',amt:''}]});
 S.fm=newFm(TODAY);
 const isMgr=()=>S.user&&S.user.r!=='staff';
@@ -223,18 +223,18 @@ const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dn=p=>(p&&(p.display_name||p.username))||'';
 const dayOf=k=>k==='fm'?S.fm.day:S[k];
 const addDays=(s,n)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
-function setDay(k,v){if(!v||v>TODAY)return;S.dp=null;if(k==='fm')S.fm=newFm(v);else S[k]=v;render()}
+function setDay(k,v){if(!v||v>TODAY)return;S.dp=null;if(k==='fm')S.fm=newFm(v);else{S[k]=v;if(k==='pd'){S.month=v;S.sdrill=null}}render()}
 function payBy(l){const by={};l.filter(e=>e.kind==='expense'&&e.cat==='Staff payment').forEach(e=>{const k=e.name||'Unnamed',o=by[k]||(by[k]={total:0,count:0,last:'',list:[]});o.total+=e.amount;o.count++;if(e.day>o.last)o.last=e.day;o.list.push({day:e.day,amt:e.amount,note:e.reason})});return by}
 function toast(t){S.toast=t;render();clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast='';render()},2200)}
 // ---------- shared pieces ----------
 function header(){const u=S.user;return `<div class="hdr"><div class="hrow"><div class="brand"><div class="lg">${ic('logo-paw')}</div><div><h1>Pet Park</h1><small>Accounts &amp; Management</small></div></div><div class="who" style="display:flex;gap:8px;align-items:center"><div><b>${esc(u.n||u.u)}</b>${u.r==='viewer'?'view only':u.r}</div>${av()}</div></div>
-${isMgr()&&['dash','rep','staff'].includes(S.tab)?`<div class="mpill"><button class="mbtn" data-mopen aria-haspopup="listbox" aria-expanded="${!!S.mopen}">${ic('filter')}<span>${mLab(S.month)}</span><i class="chv"></i></button></div>`:''}</div>`}
+${isMgr()&&['dash','rep','staff'].includes(S.tab)?`<div class="mpill"><button class="mbtn" data-mopen aria-haspopup="listbox" aria-expanded="${!!S.mopen}">${ic('filter')}<span>${mLab(S.month)}</span><i class="chv"></i></button><button class="mbtn cbtn${S.month.length===10?' on':''}" data-dopen="pd" aria-label="Pick a day" aria-haspopup="dialog">${ic('calendar')}</button></div>`:''}</div>`}
 function dayPick(key){const v=dayOf(key),dt=new Date(v+'T00:00:00Z'),lab=DOW[dt.getUTCDay()]+', '+dt.getUTCDate()+' '+MN[dt.getUTCMonth()]+' '+dt.getUTCFullYear();
   return `<div class="field">Date<div class="dp"><button class="dstep" data-dstep="${key}:-1" aria-label="Previous day">‹</button><button class="dpb" data-dopen="${key}" aria-haspopup="dialog">${ic('calendar')}<span>${lab}</span></button><button class="dstep" data-dstep="${key}:1" aria-label="Next day" ${v>=TODAY?'disabled':''}>›</button>${S.dp===key?calPop(key):''}</div></div>`}
 function calPop(key){const sel=dayOf(key),m=S.dpm||sel.slice(0,7),[y,mo]=m.split('-').map(Number),first=new Date(Date.UTC(y,mo-1,1)).getUTCDay(),dim=new Date(Date.UTC(y,mo,0)).getUTCDate(),has=new Set(E.map(e=>e.day)),cells=[];
   for(let i=0;i<first;i++)cells.push('<span></span>');
-  for(let d=1;d<=dim;d++){const ds=m+'-'+String(d).padStart(2,'0');cells.push(`<button class="${ds===sel?'sel':''} ${ds===TODAY?'tod':''} ${has.has(ds)?'has':''}" ${ds>TODAY?'disabled':''} data-dpick="${key}|${ds}">${d}</button>`)}
-  return `<button class="scrim" data-pclose aria-label="Close"></button><div class="pop cal" role="dialog" aria-label="Choose date"><div class="calh"><button data-dnav="-1" aria-label="Previous month">‹</button><b>${MN[mo-1]} ${y}</b><button data-dnav="1" ${m>=TODAY.slice(0,7)?'disabled':''} aria-label="Next month">›</button></div><div class="calw">${['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('')}</div><div class="calg">${cells.join('')}</div><div class="calf"><button data-dtoday="${key}">Today</button><button data-pclose>Close</button></div></div>`}
+  for(let d=1;d<=dim;d++){const ds=m+'-'+String(d).padStart(2,'0');cells.push(`<button class="${ds===sel&&(key!=='pd'||S.month===sel)?'sel':''} ${ds===TODAY?'tod':''} ${has.has(ds)?'has':''}" ${ds>TODAY?'disabled':''} data-dpick="${key}|${ds}">${d}</button>`)}
+  return `<button class="scrim" data-pclose aria-label="Close"></button><div class="pop cal${key==='pd'?' hcal':''}" role="dialog" aria-label="Choose date"><div class="calh"><button data-dnav="-1" aria-label="Previous month">‹</button><b>${MN[mo-1]} ${y}</b><button data-dnav="1" ${m>=TODAY.slice(0,7)?'disabled':''} aria-label="Next month">›</button></div><div class="calw">${['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('')}</div><div class="calg">${cells.join('')}</div><div class="calf"><button data-dtoday="${key}">Today</button><button data-pclose>Close</button></div></div>`}
 function monthSheet(){return `<button class="scrim" data-pclose aria-label="Close"></button><div class="pop mpop" role="listbox" aria-label="Month">${['all',...months().slice().reverse()].map(m=>`<button role="option" aria-selected="${m===S.month}" data-mset="${m}">${m===S.month?'✓ ':''}${mLab(m)}</button>`).join('')}</div>`}
 function kpiTiles(l,prev){const t=tot(l),p=prev?tot(prev):null,days=new Set(l.map(e=>e.day)).size||1,pdays=prev?(new Set(prev.map(e=>e.day)).size||1):1;
   const pc=(a,b)=>b?Math.round((a-b)/b*100):null,fm=v=>v===null?'':`<div class="s ${v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${v}% daily avg</div>`;
@@ -282,14 +282,12 @@ function todayCard(){const dl=E.filter(e=>e.day===TODAY),t=tot(dl),sp=payBy(dl),
   return `<div class="card"><div class="ch"><h3>${ic('calendar')}Today · ${dLab(TODAY)}</h3></div>${dl.length?`<div class="mini4"><div><small>Tickets</small><b>${t.tix}</b></div><div><small>Income</small><b class="i">${inr(t.inc)}</b></div><div><small>Expense</small><b class="e">${inr(t.exp)}</b></div><div><small>Paid to staff</small><b>${inr(paid)}</b>${n?`<em>${n} ${n>1?'people':'person'}</em>`:''}</div></div>`:'<p class="mt" style="margin:0">Nothing recorded yet today.</p>'}</div>`}
 function dailyCard(l){const days=[...new Set(l.map(e=>e.day))].sort().reverse();
   return `<div class="card"><div class="sec">${ic('calendar')}Daily accounts</div><div class="scroll tall"><table><tr><th>Date</th><th>Tickets</th><th>Income</th><th>Expense</th><th>Balance</th></tr>${days.map(d=>{const x=tot(l.filter(e=>e.day===d));return `<tr><td>${dLab(d)}${S.month==='all'?' '+d.slice(2,4):''}</td><td>${x.tix}</td><td class="i">${inr(x.inc)}</td><td class="e">${inr(x.exp)}</td><td><b>${inr(x.net)}</b></td></tr>`}).join('')||'<tr><td colspan="5">No data</td></tr>'}</table></div></div>`}
-function staffReport(){const per=mLab(S.month),sc=S.sp==='day'?E.filter(e=>e.day===S.sday):S.sp==='all'?E:inM(S.month),by=payBy(sc),T=Object.values(by).reduce((a,x)=>a+x.total,0),N=Object.values(by).reduce((a,x)=>a+x.count,0),
-  label=S.sp==='day'?dLab(S.sday)+' '+S.sday.slice(0,4):S.sp==='all'?'All time':per;
-  return `<div class="seg" role="group" aria-label="Staff period">${[['day','Day'],['per',per],['all','All time']].map(x=>`<button data-sp="${x[0]}" aria-pressed="${S.sp===x[0]}">${x[1]}</button>`).join('')}</div>${S.sp==='day'?dayPick('sday'):''}
-  <div class="kpis"><div class="kpi e">${ic('cat-staff-payment')}<div><div class="l">Paid · ${label}</div><div class="v">${inr(T)}</div></div></div><div class="kpi t">${ic('staff')}<div><div class="l">People · payments</div><div class="v">${Object.keys(by).length} · ${N}</div></div></div></div>
+function staffReport(){const by=payBy(inM(S.month)),T=Object.values(by).reduce((a,x)=>a+x.total,0),N=Object.values(by).reduce((a,x)=>a+x.count,0),label=mLab(S.month);
+  return `<div class="kpis"><div class="kpi e">${ic('cat-staff-payment')}<div><div class="l">Paid · ${label}</div><div class="v">${inr(T)}</div></div></div><div class="kpi t">${ic('staff')}<div><div class="l">People · payments</div><div class="v">${Object.keys(by).length} · ${N}</div></div></div></div>
   <div class="card"><div class="sec">${ic('cat-staff-payment')}Payments by person</div>${staffTable(by)}</div>`}
-function dashView(){const l=inM(S.month),i=months().indexOf(S.month),pm=i>0?months()[i-1]:null;
+function dashView(){const l=inM(S.month),i=months().indexOf(S.month),pm=i>0?months()[i-1]:null,isD=S.month.length===10,cm=S.month==='all'?'monthly':'daily',cl=isD?E.filter(e=>e.day<=S.month&&e.day>=addDays(S.month,-13)):l,ct=S.month==='all'?'Month by month':isD?'Last 14 days':'Day by day';
   return `<div class="pg">${kpiTiles(l,pm?inM(pm):null)}${todayCard()}
-  <div class="card"><div class="ch"><h3>${ic('income')}Day by day</h3><div class="mseg" role="group" aria-label="Chart range">${[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(x=>`<button data-cm="${x[0]}" aria-pressed="${S.chart===x[0]}">${x[1]}</button>`).join('')}</div></div>${chartSvg(l,S.chart)}</div>
+  <div class="card"><div class="ch"><h3>${ic('income')}${ct}</h3></div>${chartSvg(cl,cm)}</div>
   <div class="card"><div class="ch"><h3>${ic('wallet')}Where the money went</h3></div>${donut(l)}${groupChips(l)}<div style="margin-top:8px">${groupedBars(catTotals(l))}</div></div>
   <div class="card"><div class="ch"><h3>${ic('cat-staff-payment')}Staff payments</h3></div>${staffTable(payBy(l))}</div>
   ${dailyCard(l)}
@@ -317,18 +315,48 @@ function entryView(){
   <div class="card"><div class="sec">Entries on ${dLab(f.day)} (${dl.length})</div>${listHtml(dl,isMgr(),false)}</div></div>`}
 function calcFm(){const f=S.fm;let x=(+f.rent||0)+(+f.food||0)+(+f.pet||0)+(+f.water||0)+(+f.elec||0)+(+f.maint||0)+(+f.other||0);f.staff.forEach(s=>x+=+s.amt||0);
   const a=document.getElementById('t_exp');if(a)a.textContent=inr(x);const b=document.getElementById('t_inc');if(b)b.textContent=inr((+f.gpay||0)+(+f.cash||0))}
+const splitInc=l=>{let g=0,c=0;l.filter(e=>e.kind==='income').forEach(e=>{const a=(e.reason||'').match(/(?:GPay|UPI) (\d+)/),b=(e.reason||'').match(/Cash (\d+)/);if(a||b){g+=a?+a[1]:0;c+=b?+b[1]:0}else c+=e.amount});return{g,c}};
+const fdate=d=>{const[y,m,dd]=d.split('-');return +dd+' '+MN[+m-1]+' '+y};
 function repView(){const m=S.month,l=inM(m),t=tot(l),days=[...new Set(l.map(e=>e.day))].sort().reverse();
-  const segs=[['today','Today'],['sum','Summary'],['daily','Daily'],['exp','Expense'],['staff','Staff']];
+  const segs=[['sum','Summary'],['daily','Daily'],['exp','Expense'],['staff','Staff'],['ent','Entries']];
+  const dd=days.map(d=>({d,...tot(l.filter(e=>e.day===d))}));
   let body='';
-  if(S.rep==='today'){const d=S.fday,dl=E.filter(e=>e.day===d),dt=tot(dl);
-    body=`${dayPick('fday')}<div class="kpis"><div class="kpi t">${ic('ticket')}<div><div class="l">Tickets</div><div class="v">${dt.tix}</div></div></div><div class="kpi e">${ic('wallet')}<div><div class="l">Expense</div><div class="v">${inr(dt.exp)}</div></div></div><div class="kpi i">${ic('income')}<div><div class="l">Sales</div><div class="v">${inr(dt.inc)}</div></div></div><div class="kpi b">${ic('scales')}<div><div class="l">Balance</div><div class="v">${inr(dt.net)}</div></div></div></div><div class="card"><div class="sec">Expense Breakdown</div>${groupedBars(catTotals(dl))}</div><div class="card"><div class="sec">Entries</div>${listHtml(dl,true,false)}</div>`}
-  if(S.rep==='sum'){const n=days.length||1;
+  if(S.rep==='sum'){const n=days.length||1,sp=splitInc(l),bi=dd.slice().sort((a,b)=>b.inc-a.inc)[0],be=dd.slice().sort((a,b)=>b.exp-a.exp)[0],paid=Object.values(payBy(l)).reduce((a,x)=>a+x.total,0);
     body=`<div class="kpis"><div class="kpi i">${ic('income')}<div><div class="l">Income</div><div class="v">${inr(t.inc)}</div></div></div><div class="kpi e">${ic('wallet')}<div><div class="l">Expense</div><div class="v">${inr(t.exp)}</div></div></div><div class="kpi b">${ic('scales')}<div><div class="l">Balance</div><div class="v">${inr(t.net)}</div></div></div><div class="kpi t">${ic('ticket')}<div><div class="l">Tickets</div><div class="v">${t.tix}</div></div></div></div>
-    <div class="card"><table><tr><th>Measure</th><th>Value</th></tr><tr><td>Days recorded</td><td>${days.length}</td></tr><tr><td>Avg. income / day</td><td>${inr(t.inc/n)}</td></tr><tr><td>Avg. expense / day</td><td>${inr(t.exp/n)}</td></tr><tr><td>Avg. tickets / day</td><td>${Math.round(t.tix/n)}</td></tr></table></div>${S.month==='all'?`<div class="card"><div class="sec">By month</div><div class="scroll"><table><tr><th>Month</th><th>Tickets</th><th>Income</th><th>Expense</th><th>Balance</th></tr>${months().slice().reverse().map(m=>{const x=tot(inM(m));return x.inc||x.exp?`<tr><td>${mLab(m)}</td><td>${x.tix}</td><td class="i">${inr(x.inc)}</td><td class="e">${inr(x.exp)}</td><td><b>${inr(x.net)}</b></td></tr>`:''}).join('')}</table></div></div>`:''}`}
-  if(S.rep==='daily')body=`<div class="card"><div class="sec">Daily Summary</div><div class="scroll"><table><tr><th>Date</th><th>Tickets</th><th>Income</th><th>Expense</th><th>Balance</th></tr>${days.map(d=>{const x=tot(l.filter(e=>e.day===d));return `<tr><td>${dLab(d)}${S.month==='all'?' '+d.slice(2,4):''}</td><td>${x.tix}</td><td class="i">${inr(x.inc)}</td><td class="e">${inr(x.exp)}</td><td><b>${inr(x.net)}</b></td></tr>`}).join('')||'<tr><td colspan="5">No data</td></tr>'}</table></div></div>`;
+    <div class="card"><div class="sec">${ic('sales')}Collection</div><table><tr><td>GPay</td><td>${inr(sp.g)}</td></tr><tr><td>Cash</td><td>${inr(sp.c)}</td></tr><tr class="tt"><td>Total income</td><td>${inr(t.inc)}</td></tr></table></div>
+    <div class="card"><div class="sec">${ic('wallet')}Expense groups</div>${groupChips(l)}</div>
+    <div class="card"><table><tr><th>Measure</th><th>Value</th></tr><tr><td>Days recorded</td><td>${days.length}</td></tr><tr><td>Avg. income / day</td><td>${inr(t.inc/n)}</td></tr><tr><td>Avg. expense / day</td><td>${inr(t.exp/n)}</td></tr><tr><td>Avg. tickets / day</td><td>${Math.round(t.tix/n)}</td></tr><tr><td>Paid to staff</td><td>${inr(paid)}</td></tr>${bi&&bi.inc?`<tr><td>Best income day</td><td>${dLab(bi.d)} · ${inr(bi.inc)}</td></tr>`:''}${be&&be.exp?`<tr><td>Highest expense day</td><td>${dLab(be.d)} · ${inr(be.exp)}</td></tr>`:''}</table></div>${m==='all'?`<div class="card"><div class="sec">By month</div><div class="scroll"><table><tr><th>Month</th><th>Tickets</th><th>Income</th><th>Expense</th><th>Balance</th></tr>${months().slice().reverse().map(k=>{const x=tot(inM(k));return x.inc||x.exp?`<tr><td>${mLab(k)}</td><td>${x.tix}</td><td class="i">${inr(x.inc)}</td><td class="e">${inr(x.exp)}</td><td><b>${inr(x.net)}</b></td></tr>`:''}).join('')}</table></div></div>`:''}`}
+  if(S.rep==='daily')body=`<div class="card"><div class="sec">Daily Summary</div><div class="scroll"><table><tr><th>Date</th><th>Tickets</th><th>Income</th><th>Expense</th><th>Balance</th></tr>${dd.map(x=>`<tr><td>${dLab(x.d)}${m==='all'?' '+x.d.slice(2,4):''}</td><td>${x.tix}</td><td class="i">${inr(x.inc)}</td><td class="e">${inr(x.exp)}</td><td><b>${inr(x.net)}</b></td></tr>`).join('')||'<tr><td colspan="5">No data</td></tr>'}${dd.length?`<tr class="tt"><td>Total</td><td>${t.tix}</td><td>${inr(t.inc)}</td><td>${inr(t.exp)}</td><td>${inr(t.net)}</td></tr>`:''}</table></div></div>`;
   if(S.rep==='staff')body=staffReport();
   if(S.rep==='exp')body=`<div class="card"><div class="sec">Expense by Category</div>${donut(l)}${groupChips(l)}</div><div class="card"><div class="sec">Details by group</div>${groupedBars(catTotals(l))}</div>`;
-  return `<div class="pg"><h2 class="title">Reports</h2><div class="seg" role="group" aria-label="Report">${segs.map(s=>`<button data-rep="${s[0]}" aria-pressed="${S.rep===s[0]}">${s[1]}</button>`).join('')}</div>${body}</div>`}
+  if(S.rep==='ent'){const es=l.slice().sort((a,b)=>b.day.localeCompare(a.day));body=`<div class="card"><div class="sec">All entries · ${es.length}</div><div class="scroll tall"><table><tr><th>Date</th><th>Item</th><th>Detail</th><th>Amount</th></tr>${es.map(e=>`<tr><td>${dLab(e.day)}${m==='all'?' '+e.day.slice(2,4):''}</td><td>${e.kind==='income'?'Income':esc(e.cat)}</td><td>${esc([e.kind==='income'?'':e.name,e.reason&&e.reason!==e.cat?e.reason:''].filter(Boolean).join(' · '))}</td><td class="${e.kind==='income'?'i':'e'}">${e.kind==='income'?'+':'−'}${inr(e.amount)}</td></tr>`).join('')||'<tr><td colspan="4">No data</td></tr>'}</table></div></div>`}
+  return `<div class="pg"><div class="rhead"><h2 class="title">Reports</h2><button class="pdfb" data-pdf ${S.pdfBusy?'disabled':''}>${ic('save')}${S.pdfBusy?'Preparing…':'PDF'}</button></div><div class="seg" role="group" aria-label="Report">${segs.map(s=>`<button data-rep="${s[0]}" aria-pressed="${S.rep===s[0]}">${s[1]}</button>`).join('')}</div>${body}</div>`}
+const loadJs=u=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>rej(new Error('Could not load PDF library. Check internet.'));document.head.appendChild(e)});
+async function pdfLibs(){if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadJs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js')}
+async function makePdf(){
+  await pdfLibs();const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  const m=S.month,l=inM(m),t=tot(l),sp=splitInc(l),R=v=>'Rs. '+Math.round(v).toLocaleString('en-IN'),L=x=>String(x||'').replace(/[^\x20-\x7E -ÿ]/g,'?');
+  const per=m==='all'?'All months':m.length===10?fdate(m):mLab(m),G=[22,101,52];
+  doc.setFillColor(...G);doc.rect(0,0,W,84,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('Pet Park',40,40);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Accounts Report',40,60);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(per,W-40,40,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Generated '+fdate(TODAY)+' by '+L(S.user.n||S.user.u),W-40,60,{align:'right'});
+  let y=108;const need=h=>{if(y+h>H-50){doc.addPage();y=50}};
+  const sec=(title,head,body,opt={})=>{need(70);doc.setTextColor(...G);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(title,40,y);y+=8;
+    doc.autoTable({startY:y,head:[head],body,theme:'grid',margin:{left:40,right:40,bottom:50},styles:{fontSize:9,cellPadding:4,textColor:30},headStyles:{fillColor:G,textColor:255},alternateRowStyles:{fillColor:[245,249,246]},columnStyles:opt.cols||{},didParseCell:h=>{if(h.section==='head'&&opt.cols&&opt.cols[h.column.index]&&opt.cols[h.column.index].halign)h.cell.styles.halign='right';if(opt.bold&&opt.bold(h.row.index,h.section))h.cell.styles.fontStyle='bold'}});y=doc.lastAutoTable.finalY+24};
+  const days=[...new Set(l.map(e=>e.day))].sort().reverse(),n=days.length||1,RT={halign:'right'};
+  sec('Summary',['Item','Value'],[['Total income',R(t.inc)],['   GPay',R(sp.g)],['   Cash',R(sp.c)],['Total expense',R(t.exp)],['Balance (profit)',R(t.net)],['Profit margin',(t.inc?Math.round(t.net/t.inc*100):0)+'% of income'],['Tickets sold',String(t.tix)],['Days recorded',String(days.length)],['Avg. income / day',R(t.inc/n)],['Avg. expense / day',R(t.exp/n)],['Avg. tickets / day',String(Math.round(t.tix/n))]],{cols:{1:RT},bold:(i,s)=>s==='body'&&[0,3,4].includes(i)});
+  if(m==='all'){const rows=months().slice().reverse().map(k=>({k,x:tot(inM(k))})).filter(r=>r.x.inc||r.x.exp);sec('By month',['Month','Tickets','Income','Expense','Balance'],rows.map(r=>[mLab(r.k),r.x.tix,R(r.x.inc),R(r.x.exp),R(r.x.net)]).concat([['Total',t.tix,R(t.inc),R(t.exp),R(t.net)]]),{cols:{1:RT,2:RT,3:RT,4:RT},bold:(i,s)=>s==='body'&&i===rows.length})}
+  const gs=grp(catTotals(l)).filter(g=>g.rows.length),eb=[],gi=[];gs.forEach(g=>{gi.push(eb.length);eb.push([g.n,R(g.total),t.exp?Math.round(g.total/t.exp*100)+'%':'']);g.rows.forEach(r=>eb.push(['   '+r[0],R(r[1]),t.exp?Math.round(r[1]/t.exp*100)+'%':'']))});
+  if(eb.length)sec('Expenses by group and category',['Category','Amount','% of expense'],eb.concat([['Total expense',R(t.exp),'100%']]),{cols:{1:RT,2:RT},bold:(i,s)=>s==='body'&&(gi.includes(i)||i===eb.length)});
+  const by=Object.entries(payBy(l)).sort((a,b)=>b[1].total-a[1].total),pt=by.reduce((a,x)=>a+x[1].total,0),pn=by.reduce((a,x)=>a+x[1].count,0);
+  if(by.length)sec('Staff payments',['Person','Payments','Last paid','Total'],by.map(([k,v])=>[L(k),v.count,fdate(v.last),R(v.total)]).concat([['Total',pn,'',R(pt)]]),{cols:{1:RT,3:RT},bold:(i,s)=>s==='body'&&i===by.length});
+  const dd=days.map(d=>({d,...tot(l.filter(e=>e.day===d))}));
+  if(dd.length)sec('Daily accounts',['Date','Tickets','Income','Expense','Balance'],dd.map(x=>[fdate(x.d),x.tix,R(x.inc),R(x.exp),R(x.net)]).concat([['Total',t.tix,R(t.inc),R(t.exp),R(t.net)]]),{cols:{1:RT,2:RT,3:RT,4:RT},bold:(i,s)=>s==='body'&&i===dd.length});
+  const es=l.slice().sort((a,b)=>b.day.localeCompare(a.day)||(a.kind>b.kind?1:-1));
+  if(es.length)sec('All entries ('+es.length+')',['Date','Type','Category','Detail','By','Amount'],es.map(e=>[fdate(e.day),e.kind==='income'?'Income':'Expense',e.kind==='income'?'Collection':L(e.cat),L([e.kind==='income'?'':e.name,e.reason].filter(Boolean).join(' - ')),L(e.by),(e.kind==='income'?'+ ':'- ')+R(e.amount)]),{cols:{5:{halign:'right',cellWidth:70},0:{cellWidth:62},1:{cellWidth:46}}});
+  const N=doc.getNumberOfPages();for(let i=1;i<=N;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text('Pet Park - Accounts report - '+per,40,H-24);doc.text('Page '+i+' of '+N,W-40,H-24,{align:'right'})}
+  const name='PetPark_Report_'+(m==='all'?'All_months':m)+'.pdf',blob=doc.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function bars(c){const m=Math.max(...c.map(x=>x[1]),1);return c.length?`<div class="bars">${c.map(([k,v])=>`<div class="br"><span class="bn">${CATICON[k]?ic(CATICON[k]):''}<span>${esc(k)}</span></span><span class="t"><i style="width:${v/m*100}%"></i></span><b>${inr(v)}</b></div>`).join('')}</div>`:'<p class="mt">Nothing recorded.</p>'}
 function staffView(){return `<div class="pg"><h2 class="title">Staff</h2>${staffReport()}</div>`}
 function flashView(){const d=S.fday,dl=E.filter(e=>e.day===d),t=tot(dl);const tk=S.tix[d];
@@ -383,7 +411,7 @@ function render(){
   const v={dash:dashView,entry:entryView,rep:repView,staff:staffView,more:moreView,flash:flashView}[S.tab]();
   const ae=document.activeElement&&document.activeElement.id;
   app.className=(isMgr()&&['dash','rep','staff'].includes(S.tab))?'shell':'shell nopill';
-  app.innerHTML=header()+''+v+`<nav class="nav" aria-label="Main"><div>${tabs.map(t=>`<button data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${t[2]}${t[1]}</button>`).join('')}</div></nav>${S.mopen?monthSheet():''}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
+  app.innerHTML=header()+''+v+`<nav class="nav" aria-label="Main"><div>${tabs.map(t=>`<button data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${t[2]}${t[1]}</button>`).join('')}</div></nav>${S.mopen?monthSheet():''}${S.dp==='pd'?calPop('pd'):''}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
   if(ae){const el=document.getElementById(ae);if(el&&el.focus)el.focus()}
   if(S.tab==='entry')calcFm();
 }
@@ -430,11 +458,12 @@ document.addEventListener('click',ev=>{
     guard(async()=>{const{error}=await sb.rpc('admin_reset_password',{uid:id,pw});if(error)throw error;S.ucred={title:'Password changed',u:(PROF[id]||{}).username,pw};S.ures=null;S.rpw=''},'Password changed')}
   else if(d.uactive){const id=d.uactive,to=d.to==='1';
     guard(async()=>{const{error}=await sb.rpc('admin_set_active',{uid:id,act:to});if(error)throw error;await loadProf()},to?'User turned on':'User turned off')}
+  else if('pdf' in d){S.pdfBusy=true;render();makePdf().catch(e=>toast('PDF failed: '+e.message)).finally(()=>{S.pdfBusy=false;render()})}
   else if('mopen' in d){S.mopen=!S.mopen;S.dp=null;render()}
   else if('pclose' in d){S.mopen=false;S.dp=null;render()}
-  else if(d.mset){S.month=d.mset;S.mopen=false;S.sdrill=null;if(d.mset==='all'&&S.chart==='daily')S.chart='monthly';if(d.mset!=='all'&&S.chart==='monthly')S.chart='daily';render()}
+  else if(d.mset){S.month=d.mset;S.mopen=false;S.sdrill=null;render()}
   else if(d.cm){S.chart=d.cm;render()}
-  else if(d.dopen){S.dp=S.dp===d.dopen?null:d.dopen;S.mopen=false;S.dpm=dayOf(d.dopen).slice(0,7);render()}
+  else if(d.dopen){S.dp=S.dp===d.dopen?null:d.dopen;S.mopen=false;S.dpm=(d.dopen==='pd'&&/^\d{4}-\d\d/.test(S.month)?S.month:dayOf(d.dopen)).slice(0,7);render()}
   else if(d.dstep){const[k,n]=d.dstep.split(':');setDay(k,addDays(dayOf(k),+n))}
   else if(d.dpick){const[k,v]=d.dpick.split('|');setDay(k,v)}
   else if(d.dnav){const[y,m]=S.dpm.split('-').map(Number),t=new Date(Date.UTC(y,m-1+(+d.dnav),1));S.dpm=t.toISOString().slice(0,7);render()}
