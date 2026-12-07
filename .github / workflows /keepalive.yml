@@ -1,0 +1,14 @@
+name: keep-alive
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database so the free plan never pauses
+        run: |
+          curl -fsS -o /dev/null -w "HTTP %{http_code}\n" \
+            "https://tluyayxyyswnxdylemkp.supabase.co/rest/v1/days?select=day&limit=1" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRsdXlheXh5eXN3bnhkeWxlbWtwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MzI3NTEsImV4cCI6MjExMjIwODc1MX0.m_0PuWG7K9eRKA7FCwClv52wPS9A9ghUN6ZODEKRjhY"
