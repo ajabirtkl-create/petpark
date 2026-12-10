@@ -188,7 +188,7 @@ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const dLab=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+MN[m-1]};
 const mLab=m=>{if(m==='all')return 'All months';if(m.length===10){const t=new Date(m+'T00:00:00Z');return DOW[t.getUTCDay()]+', '+t.getUTCDate()+' '+MN[t.getUTCMonth()]}const[y,mm]=m.split('-');return MN[+mm-1]+' '+y};
 const RENT=18;
-const STAFF=['Bava','Minna','Anshi','Finu','Nishal','Jeena','Asli','Kunjippa','Najmudheen'];
+let STAFF=['Bava','Minna','Anshi','Finu','Nishal','Jeena','Asli','Kunjippa','Najmudheen'],STAFFROWS=null;
 const P={
  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.3" fill="currentColor"/></svg>',
@@ -270,7 +270,7 @@ const ML={
 'Nothing to save yet':'സേവ് ചെയ്യാൻ ഒന്നുമില്ല','day closed':'ദിവസം അടച്ചു','Deleted. Recorded in the log.':'ഡിലീറ്റ് ചെയ്തു. രേഖയിൽ ചേർത്തു.','Day reopened':'ദിവസം വീണ്ടും തുറന്നു','Password updated':'പാസ്വേഡ് മാറ്റി',
 'Saved. Recorded in the log.':'സേവ് ചെയ്തു. രേഖയിൽ ചേർത്തു.','This day is closed':'ഈ ദിവസം അടച്ചു','Enter an amount':'തുക നൽകുക','Saved':'സേവ് ചെയ്തു','User created':'യൂസറെ ഉണ്ടാക്കി','Password changed':'പാസ്വേഡ് മാറ്റി',
 'User turned on':'യൂസർ ഓൺ ആക്കി','User turned off':'യൂസർ ഓഫ് ആക്കി','Enter username and password':'യൂസർനെയിമും പാസ്വേഡും നൽകുക','Password must be at least 4 characters':'പാസ്വേഡ് കുറഞ്ഞത് 4 അക്ഷരം വേണം',
-'Pick a day':'ദിവസം തിരഞ്ഞെടുക്കുക','Previous day':'തലേ ദിവസം','Next day':'അടുത്ത ദിവസം','Choose date':'തീയതി തിരഞ്ഞെടുക്കുക','Updated':'പുതുക്കി','Graph':'ഗ്രാഫ്','Peak':'പീക്ക്','Peak day':'പീക്ക് ഡേ','Busiest day of the week':'ഏറ്റവും തിരക്കുള്ള ദിവസം','Average tickets on each weekday':'ഓരോ ദിവസത്തെയും ശരാശരി ടിക്കറ്റ്','Best date':'ഏറ്റവും കൂടുതൽ വന്ന തീയതി','Peak month':'പീക്ക് മാസം'
+'Pick a day':'ദിവസം തിരഞ്ഞെടുക്കുക','Previous day':'തലേ ദിവസം','Next day':'അടുത്ത ദിവസം','Choose date':'തീയതി തിരഞ്ഞെടുക്കുക','Updated':'പുതുക്കി','Graph':'ഗ്രാഫ്','Peak':'പീക്ക്','Peak day':'പീക്ക് ഡേ','Busiest day of the week':'ഏറ്റവും തിരക്കുള്ള ദിവസം','Average tickets on each weekday':'ഓരോ ദിവസത്തെയും ശരാശരി ടിക്കറ്റ്','Best date':'ഏറ്റവും കൂടുതൽ വന്ന തീയതി','Peak month':'പീക്ക് മാസം','Staff list':'സ്റ്റാഫ് ലിസ്റ്റ്','These names appear in the staff dropdown. Removing a name keeps all old payments and reports.':'ഈ പേരുകളാണ് സ്റ്റാഫ് ഡ്രോപ്പ്ഡൗണിൽ വരുന്നത്. ഒരു പേര് മാറ്റിയാലും പഴയ പേയ്മെന്റുകളും റിപ്പോർട്ടുകളും അതുപോലെ ഉണ്ടാകും.','New staff name':'പുതിയ സ്റ്റാഫിന്റെ പേര്','Add':'ചേർക്കുക','Remove':'മാറ്റുക','Removed staff':'മാറ്റിയ സ്റ്റാഫ്','Add back':'തിരികെ ചേർക്കുക','Enter the staff name':'സ്റ്റാഫിന്റെ പേര് നൽകുക','Staff added':'സ്റ്റാഫിനെ ചേർത്തു','Staff removed. Old data kept.':'സ്റ്റാഫിനെ മാറ്റി. പഴയ ഡാറ്റ അതുപോലെ ഉണ്ട്.','This day is open. You can fix a mistake with Edit.':'ഈ ദിവസം തുറന്നിരിക്കുന്നു. തെറ്റുണ്ടെങ്കിൽ എഡിറ്റ് ചെയ്ത് ശരിയാക്കാം.'
 };
 const MLR=[
 [/^(\d+) payments?$/,m=>m[1]+' പേയ്മെന്റ്'],[/^last (.+)$/,m=>'അവസാനം '+m[1]],[/^(\d+) (people|person)$/,m=>m[1]+' പേർ'],[/^(\d+) tickets$/,m=>m[1]+' ടിക്കറ്റ്'],
@@ -290,7 +290,7 @@ setLang(LANG);
 const dn=p=>(p&&(p.display_name||p.username))||'';
 const dayOf=k=>k==='fm'?S.fm.day:S[k];
 const addDays=(s,n)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
-function setDay(k,v){if(!v||v>TODAY)return;S.dp=null;if(k==='fm')S.fm=newFm(v);else{S[k]=v;if(k==='pd'){S.month=v;S.sdrill=null}}render()}
+function setDay(k,v){if(!v||v>TODAY)return;S.dp=null;S.edit=null;if(k==='fm')S.fm=newFm(v);else{S[k]=v;if(k==='pd'){S.month=v;S.sdrill=null}}render()}
 function payBy(l){const by={};l.filter(e=>e.kind==='expense'&&e.cat==='Staff payment').forEach(e=>{const k=e.name||'Unnamed',o=by[k]||(by[k]={total:0,count:0,last:'',list:[]});o.total+=e.amount;o.count++;if(e.day>o.last)o.last=e.day;o.list.push({day:e.day,amt:e.amount,note:e.reason})});return by}
 function toast(t){S.toast=t;render();clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast='';render()},2200)}
 // ---------- shared pieces ----------
@@ -389,7 +389,7 @@ function entryView(){
   <div class="sum e"><span>Total Expense</span><b id="t_exp">${inr(0)}</b></div></div>
   <button class="btn" data-save>${ic('save')} Save Entry</button>`;
   return `<div class="pg"><h2 class="title">Add Daily Entry</h2>${dayPick('fm').replace('d_fm','d_fm')}${closed&&isMgr()?`<div class="banner">${ic('lock-day')}<span>Closed day. Manager can still add or edit.</span></div>`:''}${form}
-  <div class="card"><div class="sec">Entries on ${dLab(f.day)} (${dl.length})</div>${listHtml(dl,isMgr(),false)}</div></div>`}
+  ${S.edit&&dl.some(e=>e.id===S.edit)?editCard():''}<div class="card"><div class="sec">Entries on ${dLab(f.day)} (${dl.length})</div>${S.user.r==='staff'&&!closed&&dl.length?'<p class="mt" style="margin:-4px 0 6px;font-size:13px">This day is open. You can fix a mistake with Edit.</p>':''}${listHtml(dl,isMgr(),S.user.r==='staff'&&!closed)}</div></div>`}
 function calcFm(){const f=S.fm;let x=(+f.rent||0)+(+f.food||0)+(+f.pet||0)+(+f.water||0)+(+f.elec||0)+(+f.maint||0)+(+f.other||0);f.staff.forEach(s=>x+=+s.amt||0);
   const a=document.getElementById('t_exp');if(a)a.textContent=inr(x);const b=document.getElementById('t_inc');if(b)b.textContent=inr((+f.gpay||0)+(+f.cash||0))}
 const splitInc=l=>{let g=0,c=0;l.filter(e=>e.kind==='income').forEach(e=>{const a=(e.reason||'').match(/(?:GPay|UPI) (\d+)/),b=(e.reason||'').match(/Cash (\d+)/);if(a||b){g+=a?+a[1]:0;c+=b?+b[1]:0}else c+=e.amount});return{g,c}};
@@ -444,7 +444,7 @@ function flashView(){const d=S.fday,dl=E.filter(e=>e.day===d),t=tot(dl);const tk
   <div class="card"><div class="sec">Expense Breakdown</div>${groupedBars(catTotals(dl))}</div><div class="card"><div class="sec">Entries</div>${listHtml(dl,false,false)}</div></div>`}
 function editCard(){const e=E.find(x=>x.id===S.edit);if(!e)return '';
   const x=S.ef;const body=e.kind==='income'?`<div class="grid2"><label class="field">GPay (₹)<span class="inp"><input id="e_gpay" inputmode="numeric" value="${x.gpay}"></span></label><label class="field">Cash (₹)<span class="inp"><input id="e_cash" inputmode="numeric" value="${x.cash}"></span></label></div><label class="field">Tickets<span class="inp"><input id="e_qty" inputmode="numeric" value="${x.qty}"></span></label>`:
-  `<label class="field">Amount (₹)<span class="inp"><input id="e_amt" inputmode="numeric" value="${x.amt}"></span></label><label class="field">Name<span class="inp"><input id="e_nm" value="${esc(x.name)}"></span></label><label class="field">Note<span class="inp"><input id="e_note" value="${esc(x.note)}"></span></label>`;
+  `<label class="field">Amount (₹)<span class="inp"><input id="e_amt" inputmode="numeric" value="${x.amt}"></span></label>${e.cat==='Staff payment'?`<label class="field">Name<span class="inp"><select id="e_nm" aria-label="Staff name">${(STAFF.includes(x.name)||!x.name?STAFF:[x.name,...STAFF]).map(n=>`<option ${n===x.name?'selected':''}>${esc(n)}</option>`).join('')}</select></span></label>`:`<label class="field">Name<span class="inp"><input id="e_nm" value="${esc(x.name)}"></span></label>`}<label class="field">Note<span class="inp"><input id="e_note" value="${esc(x.note)}"></span></label>`;
   return `<div class="card" style="display:grid;gap:12px"><div class="sec" style="margin:0">Edit ${e.kind==='income'?'Income':esc(e.cat)} · ${dLab(e.day)}</div>${body}<button class="btn" data-esave>Save changes</button><button class="btn ghost" data-ecancel>Cancel</button></div>`}
 function chg(a){const o=a.old_row||{},n=a.new_row||{};if(a.action==='DELETE')return inr(o.amount)+' removed';
   const p=[];if(+o.amount!==+n.amount)p.push(inr(o.amount)+' → '+inr(n.amount));if(o.reason!==n.reason)p.push('note changed');if(o.name!==n.name)p.push('name changed');return p.join(', ')||'edited'}
@@ -466,7 +466,7 @@ function usersView(){const nu=S.nu;
   const list=Object.values(PROF).sort((a,b)=>dn(a).localeCompare(dn(b)));
   const cred=S.ucred?`<div class="cred"><b>${esc(S.ucred.title)}</b><div>Username: <code>${esc(S.ucred.u)}</code></div><div>Password: <code>${esc(S.ucred.pw)}</code></div><div class="mt">Tell the user now.${S.ucred.title==='Username changed'?'':' The password cannot be viewed again.'}</div><button class="btn sm ghost" data-ucredok>Done</button></div>`:'';
   const ro=(v,x)=>`<option value="${x}" ${v===x?'selected':''}>${RL[x]}</option>`;
-  return `${cred}<div class="card" style="display:grid;gap:12px"><div class="sec" style="margin:0">${ic('user-add')}Add user</div>
+  return `${cred}${staffAdmin()}<div class="card" style="display:grid;gap:12px"><div class="sec" style="margin:0">${ic('user-add')}Add user</div>
   <label class="field">Name (shown in the app)<span class="inp"><input id="nu_dn" autocomplete="off" placeholder="e.g. Minna" value="${esc(nu.dn)}"></span></label>
   <label class="field">Login username<span class="inp"><input id="nu_name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="e.g. minna" value="${esc(nu.name)}"></span></label>
   <label class="field">Role<span class="inp"><select id="nu_role" aria-label="Role">${ro(nu.role,'staff')}${ro(nu.role,'manager')}${ro(nu.role,'admin')}${ro(nu.role,'viewer')}</select></span></label>
@@ -476,6 +476,11 @@ function usersView(){const nu=S.nu;
   <div class="ua"><button class="btn sm ghost" data-uedit="${u.id}">${ic('edit')}Edit</button><button class="btn sm ghost" data-ureset="${u.id}">${ic('key-reset')}Reset password</button>${u.id!==S.user.id?`<button class="btn sm ghost" data-uactive="${u.id}" data-to="${u.active?0:1}">${u.active?'Turn off':'Turn on'}</button>`:''}</div>
   ${S.uedit===u.id?`<div class="ua" style="display:grid;gap:10px;grid-column:1/3"><label class="field">Name<span class="inp"><input id="eu_dn" autocomplete="off" value="${esc(S.ue.dn)}"></span></label><label class="field">Login username<span class="inp"><input id="eu_un" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="${esc(S.ue.un)}"></span></label><label class="field">Role<span class="inp"><select id="eu_role">${ro(S.ue.role,'staff')}${ro(S.ue.role,'manager')}${ro(S.ue.role,'admin')}${ro(S.ue.role,'viewer')}</select></span></label><button class="btn sm" data-uesave="${u.id}">Save changes</button></div>`:''}
   ${S.ures===u.id?`<div class="ua" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;grid-column:1/3"><span class="inp"><input id="rp_pw" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="New password (min 4)" value="${esc(S.rpw)}"></span><button class="btn sm ghost" data-ugen2 type="button">${ic('key-reset')}Generate</button><button class="btn sm" data-udoreset="${u.id}" style="grid-column:1/3">Save new password</button></div>`:''}</div>`).join('')}</div>`}
+function staffAdmin(){const rows=STAFFROWS||STAFF.map(n=>({name:n,active:true})),on=rows.filter(x=>x.active),off=rows.filter(x=>!x.active);
+  return `<div class="card" style="display:grid;gap:10px"><div class="sec" style="margin:0">${ic('cat-staff-payment')}Staff list</div><p class="mt" style="margin:0;font-size:13px">These names appear in the staff dropdown. Removing a name keeps all old payments and reports.</p>
+  <div class="rowf"><span class="inp"><input id="ns_name" autocomplete="off" placeholder="New staff name" value="${esc(S.nsName||'')}"></span><button class="btn sm" data-sadd ${S.busy||!STAFFROWS?'disabled':''}>${ic('user-add')}Add</button></div>
+  ${on.map(x=>`<div class="rowf" style="border-top:1px solid var(--line);padding-top:8px"><b>${esc(x.name)}</b><button class="btn sm ghost" data-soff="${esc(x.name)}">Remove</button></div>`).join('')}
+  ${off.length?`<div class="mt" style="font-size:12px;margin-top:4px">Removed staff</div>${off.map(x=>`<div class="rowf" style="opacity:.7"><span>${esc(x.name)}</span><button class="btn sm ghost" data-son="${esc(x.name)}">Add back</button></div>`).join('')}`:''}</div>`}
 async function loadProf(){const{data}=await sb.from('profiles').select('id,username,role,active,display_name');PROF={};(data||[]).forEach(p=>PROF[p.id]=p)}
 function loginView(){return `<div class="login"><div class="hdr">${langBtn()}<div class="lg">${ic('logo-paw')}</div><h1>Pet Park</h1><p>Accounts &amp; Management</p></div>
 <div class="pg" style="margin-top:-56px"><form class="card" id="lf" style="display:grid;gap:14px" autocomplete="off"><h2 class="title" style="margin:0">Welcome back</h2><label class="field">Username<span class="inp">${ic('users')}<input id="lu" name="pp-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Enter username" value="${esc(S.lu||'')}"></span></label><label class="field">Password<span class="inp">${ic('lock-day')}<input id="lp" name="pp-pass" type="password" autocomplete="current-password" placeholder="Enter password"></span></label><div id="lerr" class="mt" style="color:var(--exp);min-height:20px">${esc(S.err)}</div><button class="btn" type="submit" ${S.busy?'disabled':''}>${S.busy?'Signing in…':'Log in'}</button></form></div></div>`}
@@ -502,6 +507,7 @@ async function reload(){
   if(PT){const rows=await pages(()=>sb.rpc('partner_report',{tok:PT}));E=rows.map(mapRow);{const ms=months();S.month=ms[ms.length-1]}return}
   const [ent,days]=await Promise.all([pages(()=>sb.from('entries').select('id,day,kind,category,name,reason,qty,amount,created_by').order('id')),pages(()=>sb.from('days').select('day,closed').order('day'))]);
   E=ent.map(mapRow);CLOSED={};days.forEach(d=>{if(d.closed)CLOSED[d.day]=1});
+  {const{data,error}=await sb.from('staff').select('name,active,sort').order('sort').order('name');if(!error&&data){STAFFROWS=data;STAFF=data.filter(x=>x.active).map(x=>x.name)}}
   if(isEdit()){const{data}=await sb.from('audit').select('id,at,by,action,entry_id,old_row,new_row').order('id',{ascending:false}).limit(100);AUDIT=data||[]}
   const ms=months();if(!S.month||!ms.includes(S.month))S.month=ms[ms.length-1]}
 async function ensureTix(d){if(S.tix[d]!==undefined||S.tixBusy===d)return;S.tixBusy=d;try{const{data}=await sb.rpc('day_tickets',{d});S.tix[d]=data??0}catch(e){S.tix[d]=0}S.tixBusy=null;render()}
@@ -558,6 +564,11 @@ document.addEventListener('click',ev=>{
   else if(d.tab){S.tab=d.tab;S.edit=null;render();scrollTo(0,0)}
   else if(d.rep){S.rep=d.rep;render()}
   else if(d.dv){S.dv=d.dv;render()}
+  else if('sadd' in d){const n=String(S.nsName||'').trim().replace(/\s+/g,' ');if(!n){toast('Enter the staff name');return}
+    const ex=(STAFFROWS||[]).find(x=>x.name.toLowerCase()===n.toLowerCase());
+    guard(async()=>{const r=ex?await sb.from('staff').update({active:true}).eq('name',ex.name):await sb.from('staff').insert({name:n,sort:100});if(r.error)throw r.error;S.nsName='';await reload()},'Staff added')}
+  else if(d.soff){const n=d.soff;guard(async()=>{const{error}=await sb.from('staff').update({active:false}).eq('name',n);if(error)throw error;await reload()},'Staff removed. Old data kept.')}
+  else if(d.son){const n=d.son;guard(async()=>{const{error}=await sb.from('staff').update({active:true}).eq('name',n);if(error)throw error;await reload()},'Staff added')}
   else if(d.more){S.more=d.more;S.edit=null;S.pwMsg='';render()}
   else if('addstaff' in d){S.fm.staff.push({name:'',amt:''});render()}
   else if(d.rmstaff!==undefined){S.fm.staff.splice(+d.rmstaff,1);render()}
@@ -595,16 +606,18 @@ document.addEventListener('input',ev=>{const t=ev.target,i=t.id,f=S.fm;
   if(i&&i.startsWith('nu_'))S.nu[i.slice(3)]=t.value;
   if(i&&i.startsWith('eu_'))S.ue[i.slice(3)]=t.value;
   if(i==='rp_pw')S.rpw=t.value;
+  if(i==='ns_name')S.nsName=t.value;
   if(i&&i.startsWith('e_')){const k=i.slice(2);S.ef[{nm:'name'}[k]||k]=t.value}
   if(t.dataset&&t.dataset.sa!==undefined){f.staff[+t.dataset.sa].amt=t.value;calcFm()}});
 document.addEventListener('change',ev=>{const t=ev.target,i=t.id;
   if(i==='msel'){S.month=t.value;render()}
   if(i==='cmode'){S.chart=t.value;render()}
   if(i&&i.startsWith('d_')&&t.value){const k=i.slice(2);if(k==='fm')S.fm=newFm(t.value);else S[k]=t.value;render()}
-  if(t.dataset&&t.dataset.sn!==undefined)S.fm.staff[+t.dataset.sn].name=t.value});
+  if(t.dataset&&t.dataset.sn!==undefined)S.fm.staff[+t.dataset.sn].name=t.value;
+  if(i==='e_nm'&&S.ef)S.ef.name=t.value});
 // ---------- auto refresh ----------
 let lastSync=Date.now(),syncing=false,pendingRender=false;
-const dataSig=()=>JSON.stringify([E.map(e=>[e.id,e.day,e.amount,e.reason,e.name,e.qty,e.cat]),Object.keys(CLOSED).sort(),AUDIT[0]&&AUDIT[0].id]);
+const dataSig=()=>JSON.stringify([E.map(e=>[e.id,e.day,e.amount,e.reason,e.name,e.qty,e.cat]),Object.keys(CLOSED).sort(),AUDIT[0]&&AUDIT[0].id,STAFFROWS]);
 const uiBusy=()=>{const a=document.activeElement;return !!(S.busy||S.mopen||S.dp||S.edit||S.uedit||S.ures||S.pdfBusy||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))};
 const fmEmpty=f=>!['qty','gpay','cash','food','pet','water','elec','maint','other','foodN','petN','waterN','otherN'].some(k=>String(f[k]||'').trim())&&f.staff.every(s=>!s.name&&!s.amt)&&(f.rentAuto||!f.rent);
 function rollDay(){const t=off(0);if(t===TODAY)return false;const old=TODAY;TODAY=t;if(S.fm.day===old&&fmEmpty(S.fm))S.fm=newFm(t);['mday','fday'].forEach(k=>{if(S[k]===old)S[k]=t});return true}
