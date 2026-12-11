@@ -187,7 +187,8 @@ let TODAY=off(0);
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dLab=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+MN[m-1]};
 const mLab=m=>{if(m==='all')return 'All months';if(m.length===10){const t=new Date(m+'T00:00:00Z');return DOW[t.getUTCDay()]+', '+t.getUTCDate()+' '+MN[t.getUTCMonth()]}const[y,mm]=m.split('-');return MN[+mm-1]+' '+y};
-const RENT=18;
+let RENT=18;
+const rateOf=f=>{const r=parseFloat(f.rate);return f.rate!==''&&!isNaN(r)?r:RENT};
 let STAFF=['Bava','Minna','Anshi','Finu','Nishal','Jeena','Asli','Kunjippa','Najmudheen'],STAFFROWS=null;
 const P={
  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
@@ -215,7 +216,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,a
 const PT=(location.hash.match(/^#p=([A-Za-z0-9]+)/)||[])[1];
 let E=[],CLOSED={},AUDIT=[],PROF={};
 const S={pd:TODAY,mopen:false,dp:null,dpm:'',sp:'per',sday:'',sdrill:null,uedit:null,ue:{dn:'',un:'',role:'staff'},nu:{name:'',dn:'',role:'staff',pw:''},ures:null,rpw:'',ucred:null,user:null,loading:true,busy:false,err:'',tab:'dash',rep:'sum',more:'days',month:'',toast:'',edit:null,mday:TODAY,fday:TODAY,sday:TODAY,chart:'daily',fm:null,tix:{},pwMsg:''};
-const newFm=day=>({day,qty:'',gpay:'',cash:'',rent:'',rentAuto:true,food:'',foodN:'',pet:'',petN:'',water:'',waterN:'',elec:'',maint:'',other:'',otherN:'',staff:[{name:'',amt:''}]});
+const newFm=day=>({day,rate:'',qty:'',gpay:'',cash:'',rent:'',rentAuto:true,food:'',foodN:'',pet:'',petN:'',water:'',waterN:'',elec:'',maint:'',other:'',otherN:'',staff:[{name:'',amt:''}]});
 S.fm=newFm(TODAY);
 const isMgr=()=>S.user&&S.user.r!=='staff';
 const isEdit=()=>S.user&&(S.user.r==='manager'||S.user.r==='admin');
@@ -271,19 +272,19 @@ const ML={
 'Nothing to save yet':'സേവ് ചെയ്യാൻ ഒന്നുമില്ല','day closed':'ദിവസം അടച്ചു','Deleted. Recorded in the log.':'ഡിലീറ്റ് ചെയ്തു. രേഖയിൽ ചേർത്തു.','Day reopened':'ദിവസം വീണ്ടും തുറന്നു','Password updated':'പാസ്വേഡ് മാറ്റി',
 'Saved. Recorded in the log.':'സേവ് ചെയ്തു. രേഖയിൽ ചേർത്തു.','This day is closed':'ഈ ദിവസം അടച്ചു','Enter an amount':'തുക നൽകുക','Saved':'സേവ് ചെയ്തു','User created':'യൂസറെ ഉണ്ടാക്കി','Password changed':'പാസ്വേഡ് മാറ്റി',
 'User turned on':'യൂസർ ഓൺ ആക്കി','User turned off':'യൂസർ ഓഫ് ആക്കി','Enter username and password':'യൂസർനെയിമും പാസ്വേഡും നൽകുക','Password must be at least 4 characters':'പാസ്വേഡ് കുറഞ്ഞത് 4 അക്ഷരം വേണം',
-'Pick a day':'ദിവസം തിരഞ്ഞെടുക്കുക','Previous day':'തലേ ദിവസം','Next day':'അടുത്ത ദിവസം','Choose date':'തീയതി തിരഞ്ഞെടുക്കുക','Updated':'പുതുക്കി','Graph':'ഗ്രാഫ്','Peak':'പീക്ക്','Peak day':'പീക്ക് ഡേ','Busiest day of the week':'ഏറ്റവും തിരക്കുള്ള ദിവസം','Average tickets on each weekday':'ഓരോ ദിവസത്തെയും ശരാശരി ടിക്കറ്റ്','Best date':'ഏറ്റവും കൂടുതൽ വന്ന തീയതി','Peak month':'പീക്ക് മാസം','supervisor':'സൂപ്പർവൈസർ','Supervisor':'സൂപ്പർവൈസർ','Close this day':'ഈ ദിവസം അടയ്ക്കുക','After closing, only the admin or manager can reopen or edit it.':'അടച്ചുകഴിഞ്ഞാൽ അഡ്മിനോ മാനേജർക്കോ മാത്രമേ വീണ്ടും തുറക്കാനോ എഡിറ്റ് ചെയ്യാനോ കഴിയൂ.','Staff list':'സ്റ്റാഫ് ലിസ്റ്റ്','These names appear in the staff dropdown. Removing a name keeps all old payments and reports.':'ഈ പേരുകളാണ് സ്റ്റാഫ് ഡ്രോപ്പ്ഡൗണിൽ വരുന്നത്. ഒരു പേര് മാറ്റിയാലും പഴയ പേയ്മെന്റുകളും റിപ്പോർട്ടുകളും അതുപോലെ ഉണ്ടാകും.','New staff name':'പുതിയ സ്റ്റാഫിന്റെ പേര്','Add':'ചേർക്കുക','Remove':'മാറ്റുക','Removed staff':'മാറ്റിയ സ്റ്റാഫ്','Add back':'തിരികെ ചേർക്കുക','Enter the staff name':'സ്റ്റാഫിന്റെ പേര് നൽകുക','Staff added':'സ്റ്റാഫിനെ ചേർത്തു','Staff removed. Old data kept.':'സ്റ്റാഫിനെ മാറ്റി. പഴയ ഡാറ്റ അതുപോലെ ഉണ്ട്.','This day is open. You can fix a mistake with Edit.':'ഈ ദിവസം തുറന്നിരിക്കുന്നു. തെറ്റുണ്ടെങ്കിൽ എഡിറ്റ് ചെയ്ത് ശരിയാക്കാം.'
+'Pick a day':'ദിവസം തിരഞ്ഞെടുക്കുക','Previous day':'തലേ ദിവസം','Next day':'അടുത്ത ദിവസം','Choose date':'തീയതി തിരഞ്ഞെടുക്കുക','Updated':'പുതുക്കി','Graph':'ഗ്രാഫ്','Peak':'പീക്ക്','Peak day':'പീക്ക് ഡേ','Busiest day of the week':'ഏറ്റവും തിരക്കുള്ള ദിവസം','Average tickets on each weekday':'ഓരോ ദിവസത്തെയും ശരാശരി ടിക്കറ്റ്','Best date':'ഏറ്റവും കൂടുതൽ വന്ന തീയതി','Peak month':'പീക്ക് മാസം','Park rent per ticket':'ഒരു ടിക്കറ്റിന് പാർക്ക് വാടക','Default for new entries. It can still be changed on any day in Entry. Old days do not change.':'പുതിയ എൻട്രികൾക്കുള്ള ഡിഫോൾട്ട് റേറ്റ് ആണിത്. Entry-യിൽ ഏത് ദിവസവും ഇത് മാറ്റാം. പഴയ ദിവസങ്ങളുടെ കണക്ക് മാറില്ല.','Save':'സേവ്','Enter a valid amount':'ശരിയായ തുക നൽകുക','Park rent rate saved':'പാർക്ക് വാടക റേറ്റ് സേവ് ചെയ്തു','Not saved':'സേവ് ആയില്ല','supervisor':'സൂപ്പർവൈസർ','Supervisor':'സൂപ്പർവൈസർ','Close this day':'ഈ ദിവസം അടയ്ക്കുക','After closing, only the admin or manager can reopen or edit it.':'അടച്ചുകഴിഞ്ഞാൽ അഡ്മിനോ മാനേജർക്കോ മാത്രമേ വീണ്ടും തുറക്കാനോ എഡിറ്റ് ചെയ്യാനോ കഴിയൂ.','Staff list':'സ്റ്റാഫ് ലിസ്റ്റ്','These names appear in the staff dropdown. Removing a name keeps all old payments and reports.':'ഈ പേരുകളാണ് സ്റ്റാഫ് ഡ്രോപ്പ്ഡൗണിൽ വരുന്നത്. ഒരു പേര് മാറ്റിയാലും പഴയ പേയ്മെന്റുകളും റിപ്പോർട്ടുകളും അതുപോലെ ഉണ്ടാകും.','New staff name':'പുതിയ സ്റ്റാഫിന്റെ പേര്','Add':'ചേർക്കുക','Remove':'മാറ്റുക','Removed staff':'മാറ്റിയ സ്റ്റാഫ്','Add back':'തിരികെ ചേർക്കുക','Enter the staff name':'സ്റ്റാഫിന്റെ പേര് നൽകുക','Staff added':'സ്റ്റാഫിനെ ചേർത്തു','Staff removed. Old data kept.':'സ്റ്റാഫിനെ മാറ്റി. പഴയ ഡാറ്റ അതുപോലെ ഉണ്ട്.','This day is open. You can fix a mistake with Edit.':'ഈ ദിവസം തുറന്നിരിക്കുന്നു. തെറ്റുണ്ടെങ്കിൽ എഡിറ്റ് ചെയ്ത് ശരിയാക്കാം.'
 };
 const MLR=[
 [/^(\d+) payments?$/,m=>m[1]+' പേയ്മെന്റ്'],[/^last (.+)$/,m=>'അവസാനം '+m[1]],[/^(\d+) (people|person)$/,m=>m[1]+' പേർ'],[/^(\d+) tickets$/,m=>m[1]+' ടിക്കറ്റ്'],
 [/^Avg\. (\d+) tickets\/day$/,m=>'ശരാശരി '+m[1]+' ടിക്കറ്റ് / ദിവസം'],[/^(-?\d+)% of income$/,m=>'വരവിന്റെ '+m[1]+'%'],[/^(.+)% daily avg$/,m=>m[1]+'% ദിവസ ശരാശരി'],
 [/^Tickets × (.+)$/,m=>'ടിക്കറ്റ് × '+m[1]],[/^Entries on (.+) \((\d+)\)$/,m=>m[1]+' എൻട്രികൾ ('+m[2]+')'],[/^Edit (.+)$/,m=>'എഡിറ്റ്: '+trK(m[1],1)],
 [/^balance (.+)$/,m=>'ബാക്കി '+m[1]],[/^(.+) removed$/,m=>m[1]+' നീക്കി'],[/^Login: (.+)$/,m=>'ലോഗിൻ: '+m[1]],[/^(\d+) entr(y|ies) saved$/,m=>m[1]+' എൻട്രി സേവ് ചെയ്തു'],
-[/^Could not save\. (.*)$/,m=>'സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. '+trK(m[1],1)],[/^PDF failed: (.*)$/,m=>'PDF പരാജയപ്പെട്ടു: '+m[1]],[/^(\d+) tickets x (\d+)$/,m=>m[1]+' ടിക്കറ്റ് x '+m[2]],
+[/^Could not save\. (.*)$/,m=>'സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. '+trK(m[1],1)],[/^PDF failed: (.*)$/,m=>'PDF പരാജയപ്പെട്ടു: '+m[1]],[/^(\d+) tickets \(amount typed\)$/,m=>m[1]+' ടിക്കറ്റ് (തുക നേരിട്ട് നൽകി)'],[/^(\d+) tickets x ([\d.]+)$/,m=>m[1]+' ടിക്കറ്റ് x '+m[2]],
 [/^Check your internet connection\.$/,()=>'ഇന്റർനെറ്റ് കണക്ഷൻ നോക്കുക.']
 ];
 function trK(k,keep){if(ML[k]!=null)return ML[k];for(const[re,f]of MLR){const m=k.match(re);if(m)return f(m)}
   if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>trK(x,1));if(q.some((x,i)=>x!==p[i]))return q.join(' · ')}return keep?k:null}
-function trS(s){const k=s.trim();if(!k)return s;const r=trK(k);return r==null?s:s.replace(k,r)}
+function trS(s){if(LANG!=='ml')return s;const k=s.trim();if(!k)return s;const r=trK(k);return r==null?s:s.replace(k,r)}
 function trDom(root){if(LANG!=='ml'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=trS(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
   root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>{['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v){const t=trS(v);if(t!==v)el.setAttribute(a,t)}})})}
 setLang(LANG);
@@ -374,9 +375,9 @@ function entryView(){
   const f=S.fm,closed=!!CLOSED[f.day],blocked=closed&&!isEdit(),dl=E.filter(e=>e.day===f.day);
   const hasRent=dl.some(e=>e.cat==='Park rent'),q=+f.qty||0;
   const rentRow=hasRent?`<div class="xrow"><span class="ic">${ic('shop')}</span><div class="nm">Park Rent<small>Already recorded for this day</small></div><span class="mt" style="text-align:right">Done</span></div>`:
-   `<div class="xrow"><span class="ic">${ic('shop')}</span><div class="nm">Park Rent<small>Tickets × ₹${RENT}</small></div><label class="inp r"><span class="cur">₹</span><input id="f_rent" inputmode="numeric" value="${f.rent}" placeholder="0"></label></div>`;
+   `<div class="xrow"><span class="ic">${ic('shop')}</span><div class="nm">Park Rent<small id="f_rlab">Tickets × ₹${rateOf(f)}</small></div><label class="inp r"><span class="cur">₹</span><input id="f_rent" inputmode="numeric" value="${f.rent}" placeholder="0"></label></div>`;
   const form=blocked?`<div class="banner">${ic('lock-day')}<span>This day is closed. Staff cannot add entries. Ask the manager.</span></div>`:
-  `<div class="card"><div class="sec">${ic('ticket')}Ticket Details</div><div class="grid2"><label class="field">Tickets (Qty)<span class="inp">${ic('ticket')}<input id="f_qty" inputmode="numeric" value="${f.qty}" placeholder="0"></span></label><label class="field">Park Rent per Ticket<span class="inp">${ic('shop')}<input value="₹${RENT}" disabled style="color:var(--muted)"></span></label></div></div>
+  `<div class="card"><div class="sec">${ic('ticket')}Ticket Details</div><div class="grid2"><label class="field">Tickets (Qty)<span class="inp">${ic('ticket')}<input id="f_qty" inputmode="numeric" value="${f.qty}" placeholder="0"></span></label><label class="field">Park Rent per Ticket<span class="inp">${ic('shop')}<span class="cur">₹</span><input id="f_rate" inputmode="decimal" value="${esc(f.rate===''?RENT:f.rate)}" placeholder="${RENT}"></span></label></div></div>
   <div class="card"><div class="sec">${ic('sales')}Collection</div><div class="grid2"><label class="field">GPay (₹)<span class="inp">${ic('gpay')}<input id="f_gpay" inputmode="numeric" value="${f.gpay}" placeholder="0"></span></label><label class="field">Cash (₹)<span class="inp">${ic('cash')}<input id="f_cash" inputmode="numeric" value="${f.cash}" placeholder="0"></span></label></div><div class="sum"><span>Total Income</span><b id="t_inc">${inr((+f.gpay||0)+(+f.cash||0))}</b></div></div>
   <div class="card"><div class="sec">${ic('wallet')}Expenses</div>${rentRow}
   <div class="xrow"><span class="ic">${ic('food')}</span><div class="nm">Food<small>Fruits, groceries…</small></div><label class="inp r"><span class="cur">₹</span><input id="f_food" inputmode="numeric" value="${f.food}" placeholder="0"></label><div class="note"><input id="f_foodN" value="${esc(f.foodN)}" placeholder="Note (optional)"></div></div>
@@ -467,7 +468,7 @@ function usersView(){const nu=S.nu;
   const list=Object.values(PROF).sort((a,b)=>dn(a).localeCompare(dn(b)));
   const cred=S.ucred?`<div class="cred"><b>${esc(S.ucred.title)}</b><div>Username: <code>${esc(S.ucred.u)}</code></div><div>Password: <code>${esc(S.ucred.pw)}</code></div><div class="mt">Tell the user now.${S.ucred.title==='Username changed'?'':' The password cannot be viewed again.'}</div><button class="btn sm ghost" data-ucredok>Done</button></div>`:'';
   const ro=(v,x)=>`<option value="${x}" ${v===x?'selected':''}>${RL[x]}</option>`;
-  return `${cred}${staffAdmin()}<div class="card" style="display:grid;gap:12px"><div class="sec" style="margin:0">${ic('user-add')}Add user</div>
+  return `${cred}<div class="card" style="display:grid;gap:10px"><div class="sec" style="margin:0">${ic('shop')}Park rent per ticket</div><p class="mt" style="margin:0;font-size:13px">Default for new entries. It can still be changed on any day in Entry. Old days do not change.</p><div class="rowf"><span class="inp"><span class="cur">₹</span><input id="rate_def" inputmode="decimal" value="${esc(S.rateDef??RENT)}"></span><button class="btn sm" data-rsave ${S.busy?'disabled':''}>${ic('save')}Save</button></div></div>${staffAdmin()}<div class="card" style="display:grid;gap:12px"><div class="sec" style="margin:0">${ic('user-add')}Add user</div>
   <label class="field">Name (shown in the app)<span class="inp"><input id="nu_dn" autocomplete="off" placeholder="e.g. Minna" value="${esc(nu.dn)}"></span></label>
   <label class="field">Login username<span class="inp"><input id="nu_name" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="e.g. minna" value="${esc(nu.name)}"></span></label>
   <label class="field">Role<span class="inp"><select id="nu_role" aria-label="Role">${ro(nu.role,'staff')}${ro(nu.role,'supervisor')}${ro(nu.role,'manager')}${ro(nu.role,'admin')}${ro(nu.role,'viewer')}</select></span></label>
@@ -508,6 +509,7 @@ async function reload(){
   if(PT){const rows=await pages(()=>sb.rpc('partner_report',{tok:PT}));E=rows.map(mapRow);{const ms=months();S.month=ms[ms.length-1]}return}
   const [ent,days]=await Promise.all([pages(()=>sb.from('entries').select('id,day,kind,category,name,reason,qty,amount,created_by').order('id')),pages(()=>sb.from('days').select('day,closed').order('day'))]);
   E=ent.map(mapRow);CLOSED={};days.forEach(d=>{if(d.closed)CLOSED[d.day]=1});
+  {const{data}=await sb.from('settings').select('key,value').eq('key','park_rate');const v=data&&data[0]&&parseFloat(data[0].value);if(v>=0)RENT=v}
   {const{data,error}=await sb.from('staff').select('name,active,sort').order('sort').order('name');if(!error&&data){STAFFROWS=data;STAFF=data.filter(x=>x.active).map(x=>x.name)}}
   if(isEdit()){const{data}=await sb.from('audit').select('id,at,by,action,entry_id,old_row,new_row').order('id',{ascending:false}).limit(100);AUDIT=data||[]}
   const ms=months();if(!S.month||!ms.includes(S.month))S.month=ms[ms.length-1]}
@@ -565,6 +567,8 @@ document.addEventListener('click',ev=>{
   else if(d.tab){S.tab=d.tab;S.edit=null;render();scrollTo(0,0)}
   else if(d.rep){S.rep=d.rep;render()}
   else if(d.dv){S.dv=d.dv;render()}
+  else if('rsave' in d){const v=String(S.rateDef??RENT).trim();if(!/^[0-9]{1,4}(\.[0-9]{1,2})?$/.test(v)){toast('Enter a valid amount');return}
+    guard(async()=>{const{data,error}=await sb.from('settings').update({value:v}).eq('key','park_rate').select();if(error)throw error;if(!data||!data.length)throw new Error('Not saved');S.rateDef=null;await reload()},'Park rent rate saved')}
   else if('sclose' in d){const day=S.fm.day;guard(async()=>{const{error}=await sb.rpc('staff_close_day',{d:day});if(error)throw error;S.edit=null;await reload()},'Day closed')}
   else if('sadd' in d){const n=String(S.nsName||'').trim().replace(/\s+/g,' ');if(!n){toast('Enter the staff name');return}
     const ex=(STAFFROWS||[]).find(x=>x.name.toLowerCase()===n.toLowerCase());
@@ -591,7 +595,7 @@ function saveFm(){const f=S.fm;
   if((+f.other||0)>0&&!String(f.otherN||'').trim()){toast('Write what the Other expense was for');const o=document.getElementById('f_otherN');if(o){o.focus();o.scrollIntoView({block:'center'})}return}
   if(q&&!(g+c)){toast('Enter GPay or Cash with the tickets');return}
   if(g+c>0){const p=[];if(g)p.push('GPay '+g);if(c)p.push('Cash '+c);add.push({kind:'income',cat:'Income',name:'',reason:p.join(' + ')+(q?` (${q} tickets)`:''),qty:q||null,amount:g+c})}
-  const rent=+f.rent||0;if(rent>0&&!dl.some(e=>e.cat==='Park rent'))add.push({kind:'expense',cat:'Park rent',name:'Park',reason:q?`${q} tickets x ${RENT}`:'Park rent',qty:null,amount:rent});
+  const rent=+f.rent||0;if(rent>0&&!dl.some(e=>e.cat==='Park rent'))add.push({kind:'expense',cat:'Park rent',name:'Park',reason:q?(Math.round(q*rateOf(f))===rent?`${q} tickets x ${rateOf(f)}`:`${q} tickets (amount typed)`):'Park rent',qty:null,amount:rent});
   [['food','Food','foodN'],['pet','Pet food','petN'],['water','Water','waterN'],['elec','Electricity bill',null],['maint','Maintenance',null],['other','Other expense','otherN']].forEach(([k,cat,n])=>{const a=+f[k]||0;if(a>0)add.push({kind:'expense',cat,name:'',reason:(n&&f[n])||cat,qty:null,amount:a})});
   for(const s of f.staff){const a=+s.amt||0;if(a>0){if(!s.name){toast('Select a staff name for each payment');return}add.push({kind:'expense',cat:'Staff payment',name:s.name,reason:'Daily wage',qty:null,amount:a})}}
   if(!add.length){toast('Nothing to save yet');return}
@@ -603,12 +607,13 @@ function saveEdit(){const e=E.find(x=>x.id===S.edit),x=S.ef;let amt,reason=e.rea
   guard(async()=>{const{error}=await sb.from('entries').update({amount:amt,reason,name,qty}).eq('id',e.id);if(error)throw error;S.edit=null;await reload()},'Saved. Recorded in the log.')}
 document.addEventListener('input',ev=>{const t=ev.target,i=t.id,f=S.fm;
   if(i&&i.startsWith('f_')){const k=i.slice(2);f[k]=t.value;
-    if(k==='qty'||k==='rent'){if(k==='rent')f.rentAuto=false;if(k==='qty'&&f.rentAuto){f.rent=t.value?String((+t.value||0)*RENT):'';const r=document.getElementById('f_rent');if(r)r.value=f.rent}}
+    if(k==='qty'||k==='rent'||k==='rate'){if(k==='rent')f.rentAuto=false;if(k==='rate'){f.rentAuto=true;const l=document.getElementById('f_rlab');if(l)l.textContent=trS('Tickets × ₹'+rateOf(f))}if(k!=='rent'&&f.rentAuto){f.rent=f.qty?String(Math.round((+f.qty||0)*rateOf(f))):'';const r=document.getElementById('f_rent');if(r)r.value=f.rent}}
     calcFm()}
   if(i&&i.startsWith('nu_'))S.nu[i.slice(3)]=t.value;
   if(i&&i.startsWith('eu_'))S.ue[i.slice(3)]=t.value;
   if(i==='rp_pw')S.rpw=t.value;
   if(i==='ns_name')S.nsName=t.value;
+  if(i==='rate_def')S.rateDef=t.value;
   if(i&&i.startsWith('e_')){const k=i.slice(2);S.ef[{nm:'name'}[k]||k]=t.value}
   if(t.dataset&&t.dataset.sa!==undefined){f.staff[+t.dataset.sa].amt=t.value;calcFm()}});
 document.addEventListener('change',ev=>{const t=ev.target,i=t.id;
@@ -619,9 +624,9 @@ document.addEventListener('change',ev=>{const t=ev.target,i=t.id;
   if(i==='e_nm'&&S.ef)S.ef.name=t.value});
 // ---------- auto refresh ----------
 let lastSync=Date.now(),syncing=false,pendingRender=false;
-const dataSig=()=>JSON.stringify([E.map(e=>[e.id,e.day,e.amount,e.reason,e.name,e.qty,e.cat]),Object.keys(CLOSED).sort(),AUDIT[0]&&AUDIT[0].id,STAFFROWS]);
+const dataSig=()=>JSON.stringify([E.map(e=>[e.id,e.day,e.amount,e.reason,e.name,e.qty,e.cat]),Object.keys(CLOSED).sort(),AUDIT[0]&&AUDIT[0].id,STAFFROWS,RENT]);
 const uiBusy=()=>{const a=document.activeElement;return !!(S.busy||S.mopen||S.dp||S.edit||S.uedit||S.ures||S.pdfBusy||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))};
-const fmEmpty=f=>!['qty','gpay','cash','food','pet','water','elec','maint','other','foodN','petN','waterN','otherN'].some(k=>String(f[k]||'').trim())&&f.staff.every(s=>!s.name&&!s.amt)&&(f.rentAuto||!f.rent);
+const fmEmpty=f=>!['rate','qty','gpay','cash','food','pet','water','elec','maint','other','foodN','petN','waterN','otherN'].some(k=>String(f[k]||'').trim())&&f.staff.every(s=>!s.name&&!s.amt)&&(f.rentAuto||!f.rent);
 function rollDay(){const t=off(0);if(t===TODAY)return false;const old=TODAY;TODAY=t;if(S.fm.day===old&&fmEmpty(S.fm))S.fm=newFm(t);['mday','fday'].forEach(k=>{if(S[k]===old)S[k]=t});return true}
 async function sync(){if(!S.user||S.loading||S.busy||syncing||document.visibilityState==='hidden')return;syncing=true;
   try{const moved=rollDay(),before=dataSig();await reload();lastSync=Date.now();if(moved||dataSig()!==before){S.tix={};if(uiBusy())pendingRender=true;else render()}}catch(e){}finally{syncing=false}}
